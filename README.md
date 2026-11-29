@@ -6,8 +6,8 @@
 
 ## Live demo
 
-- [Published artifact (Claude)](https://claude.ai/artifact/HqqvouZrR6vTUJKUuxFCrf)
-- Or open [`penkit.html`](penkit.html) directly in any modern browser.
+- **GitHub Pages:** <https://marklouisalter.github.io/penkit/>
+- Or clone and open [`index.html`](index.html) directly in any modern browser.
 
 ## What's in it
 
@@ -51,7 +51,7 @@ Beginners coming to Kali Linux face thousands of tools and no map of how they fi
 ```bash
 git clone https://github.com/marklouisALTER/penkit.git
 cd penkit
-open penkit.html
+open index.html
 ```
 
 No build step, no dependencies, no server. Just open the HTML file.

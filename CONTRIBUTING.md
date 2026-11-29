@@ -4,11 +4,11 @@ Thanks for your interest in improving PenKit.
 
 ## Development setup
 
-This is a single HTML file with inline CSS and JavaScript. There is no build step and no dependency to install.
+PenKit is a single HTML file (`index.html`) with inline CSS and JavaScript. There is no build step and no dependency to install.
 
 1. Fork the repo and clone your fork.
-2. Edit [`penkit.html`](penkit.html) in any editor.
-3. Open `penkit.html` in your browser to preview.
+2. Edit [`index.html`](index.html) in any editor.
+3. Open `index.html` in your browser to preview.
 
 That is the whole loop.
 
