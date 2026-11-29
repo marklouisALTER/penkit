@@ -1236,7 +1236,7 @@
       position: absolute; top: 50%; left: var(--node-w); right: var(--node-w);
       height: 2px; transform: translateY(-50%);
     }
-    .req {
+    .flow-req {
       position: absolute; top: 50%;
       padding: 4px 8px; border-radius: 999px;
       font-family: var(--mono); font-size: 10px; font-weight: 500;
@@ -1248,16 +1248,16 @@
       border: 1px solid currentColor;
       background: color-mix(in oklab, var(--bg) 85%, currentColor);
     }
-    .req::before {
+    .flow-req::before {
       content: ""; width: 6px; height: 6px; border-radius: 50%;
       background: currentColor;
       box-shadow: 0 0 8px currentColor;
     }
-    .req.s200 { color: var(--s-200); }
-    .req.s301 { color: var(--s-redir); }
-    .req.s403 { color: var(--s-block); }
-    .req.s404 { color: var(--s-404); }
-    .req.s500 { color: var(--s-err); }
+    .flow-req.s200 { color: var(--s-200); }
+    .flow-req.s301 { color: var(--s-redir); }
+    .flow-req.s403 { color: var(--s-block); }
+    .flow-req.s404 { color: var(--s-404); }
+    .flow-req.s500 { color: var(--s-err); }
 
     @keyframes send {
       0% { left: 0; opacity: 0; }
@@ -2036,14 +2036,14 @@
                     </div>
 
                     <div class="dots-rail">
-                      <div class="req s200" style="animation-delay: 0s">/admin</div>
-                      <div class="req s404" style="animation-delay: 0.5s">/wp-login</div>
-                      <div class="req s404" style="animation-delay: 1s">/backup.zip</div>
-                      <div class="req s403" style="animation-delay: 1.5s">/.env</div>
-                      <div class="req s404" style="animation-delay: 2s">/phpmyadmin</div>
-                      <div class="req s200" style="animation-delay: 2.5s">/api</div>
-                      <div class="req s301" style="animation-delay: 3s">/login</div>
-                      <div class="req s404" style="animation-delay: 3.5s">/config.bak</div>
+                      <div class="flow-req s200" style="animation-delay: 0s">/admin</div>
+                      <div class="flow-req s404" style="animation-delay: 0.5s">/wp-login</div>
+                      <div class="flow-req s404" style="animation-delay: 1s">/backup.zip</div>
+                      <div class="flow-req s403" style="animation-delay: 1.5s">/.env</div>
+                      <div class="flow-req s404" style="animation-delay: 2s">/phpmyadmin</div>
+                      <div class="flow-req s200" style="animation-delay: 2.5s">/api</div>
+                      <div class="flow-req s301" style="animation-delay: 3s">/login</div>
+                      <div class="flow-req s404" style="animation-delay: 3.5s">/config.bak</div>
                     </div>
                   </div>
 
@@ -2788,7 +2788,7 @@
         dst.querySelector('.wire-caption').innerHTML = `<b>${esc(v.dstLabel)}</b>${esc(v.dstSub)}`;
       }
       const rail = document.querySelector('.dots-rail');
-      if (rail) rail.innerHTML = v.dots.map(([label, status], i) => `<div class="req s${status}" style="animation-delay: ${(i*0.5).toFixed(1)}s">${esc(label)}</div>`).join('');
+      if (rail) rail.innerHTML = v.dots.map(([label, status], i) => `<div class="flow-req s${status}" style="animation-delay: ${(i*0.5).toFixed(1)}s">${esc(label)}</div>`).join('');
       const stats = document.querySelector('.viz-stats');
       if (stats) {
         stats.innerHTML = v.stats.map(([val, label, found]) => `<div class="stat"><span class="v${found?' found':''}" data-target="${esc(val)}">${esc(val)}</span><span class="l">${esc(label)}</span></div>`).join('');
