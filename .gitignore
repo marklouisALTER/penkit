@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+._*
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+
+# Local tooling
+node_modules/
+dist/
+.cache/
+
+# Temporary
+tmp/
+*.tmp
