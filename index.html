@@ -947,8 +947,14 @@
       font-family: inherit; font-size: 13px; font-weight: 500;
       padding: 10px 16px;
     }
-    .run-btn .spin { animation: spin 0.7s linear infinite; transform-origin: center; }
-    .run-btn.running { pointer-events: none; opacity: 0.85; }
+    .run-btn .run-icon-spin { display: none; }
+    .run-btn.running .run-icon-play { display: none; }
+    .run-btn.running .run-icon-spin {
+      display: inline-block;
+      animation: spin 0.7s linear infinite;
+      transform-origin: center;
+    }
+    .run-btn.running { pointer-events: none; opacity: 0.92; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
     /* workflow chain */
@@ -2743,7 +2749,7 @@
 
     function renderCfg(tool) {
       const flagsHtml = tool.flags.map(renderFlag).join('');
-      const preview = `<div class="cfg-group" style="margin: 22px 0 0;"><label class="cfg-label" style="display: flex; justify-content: space-between; align-items: center;"><span>Generated command</span><button type="button" class="copy-cmd" aria-label="Copy command">Copy</button></label><pre class="cmd-preview"></pre><div class="cmd-actions"><button type="button" class="btn btn-primary run-btn"><svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M3 2v12l10-6z"/></svg><span>Run</span></button><button type="button" class="reset-btn" aria-label="Reset to mode defaults"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 0 1 9-3M13 8a5 5 0 0 1-9 3"/><path d="M12 3v3h-3M4 13v-3h3"/></svg>Reset</button></div></div>`;
+      const preview = `<div class="cfg-group" style="margin: 22px 0 0;"><label class="cfg-label" style="display: flex; justify-content: space-between; align-items: center;"><span>Generated command</span><button type="button" class="copy-cmd" aria-label="Copy command">Copy</button></label><pre class="cmd-preview"></pre><div class="cmd-actions"><button type="button" class="btn btn-primary run-btn"><svg class="run-icon-play" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M3 2v12l10-6z"/></svg><svg class="run-icon-spin" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 2 A6 6 0 1 1 2 8"/></svg><span>Run</span></button><button type="button" class="reset-btn" aria-label="Reset to mode defaults"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 0 1 9-3M13 8a5 5 0 0 1-9 3"/><path d="M12 3v3h-3M4 13v-3h3"/></svg>Reset</button></div></div>`;
       document.querySelector('.cfg').innerHTML = flagsHtml + preview;
     }
 
@@ -2915,6 +2921,56 @@
       updatePreview();
     }
 
+    // ===== Simulated live run — streams the tool's terminal output line by line =====
+    const delay = ms => new Promise(r => setTimeout(r, ms));
+    function terminalLineHtml(l) {
+      if (l.tpl === 'path') return `<div class="term-line animate" style="animation-delay: 0s"><span class="path">${esc(l.path)}</span> <span class="meta">[Status: </span><span class="status-${l.status}">${esc(l.status)}</span><span class="meta">, ${esc(l.meta)}]</span></div>`;
+      if (l.status) return `<div class="term-line animate" style="animation-delay: 0s"><span class="status-${l.status}">${esc(l.text)}</span></div>`;
+      return `<div class="term-line animate" style="animation-delay: 0s">${esc(l.text)}</div>`;
+    }
+    async function simulateRun(tool, btn) {
+      if (!tool) return;
+      const t = tool.terminal;
+      const term = document.querySelector('.terminal');
+      if (!term || !t) return;
+      const label = btn.querySelector('span');
+      const originalLabel = label?.textContent || 'Run';
+      btn.classList.add('running');
+      if (label) label.textContent = 'Running…';
+      // Clear existing lines, keep the head
+      const head = term.querySelector('.term-head');
+      term.innerHTML = '';
+      if (head) term.appendChild(head);
+      // Zero the visible stats so they can tick back up when the run ends
+      const statValues = [...document.querySelectorAll('.viz-stats .v[data-target]')];
+      statValues.forEach(el => { el.textContent = '0'; });
+      // Boot lines first — makes it feel like the real CLI starting
+      const boot = [
+        `[INF] starting ${tool.binary} on target`,
+        `[INF] streaming stdout to this terminal (simulation)`,
+      ];
+      for (const b of boot) {
+        await delay(180);
+        term.insertAdjacentHTML('beforeend', `<div class="term-line animate" style="animation-delay: 0s; color: var(--ink-dimmer);">${esc(b)}</div>`);
+        term.scrollTop = term.scrollHeight;
+      }
+      // Then stream the real terminal lines with a small per-line delay
+      for (let i = 0; i < t.lines.length; i++) {
+        await delay(260 + Math.random() * 340);
+        term.insertAdjacentHTML('beforeend', terminalLineHtml(t.lines[i]));
+        term.scrollTop = term.scrollHeight;
+      }
+      await delay(260);
+      term.insertAdjacentHTML('beforeend', `<div class="term-line dim">${esc(t.progress)}</div>`);
+      await delay(180);
+      term.insertAdjacentHTML('beforeend', `<div class="term-line animate" style="animation-delay: 0s; color: var(--s-200); margin-top: 8px; font-weight: 600;">✓ scan complete</div>`);
+      term.scrollTop = term.scrollHeight;
+      // Tick the stats back up to their target values
+      statValues.forEach(el => tickStat(el, el.dataset.target));
+      btn.classList.remove('running');
+      if (label) label.textContent = originalLabel;
+    }
+
     // ===== Command preview rebuilder =====
     function updatePreview() {
       const pre = document.querySelector('.cfg .cmd-preview');
@@ -3074,16 +3130,7 @@
       const run = e.target.closest('.run-btn');
       if (run) {
         if (run.classList.contains('running')) return;
-        const label = run.querySelector('span');
-        const originalLabel = label?.textContent || 'Run';
-        run.classList.add('running');
-        if (label) label.textContent = 'Running…';
-        run.querySelector('svg')?.classList.add('spin');
-        setTimeout(() => {
-          run.classList.remove('running');
-          run.querySelector('svg')?.classList.remove('spin');
-          if (label) label.textContent = originalLabel;
-        }, 2500);
+        simulateRun(TOOLS[currentTool], run);
         return;
       }
 
